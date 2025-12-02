@@ -1,0 +1,206 @@
+{
+  "name": "WP groups detect",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "api-key"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"claude-3-haiku-20240307\",\n  \"max_tokens\": 2000,\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Coaching funnel company - analyze each message. Task = actionable work needed. Normal = just discussion/confirmation.\\n\\nMessages:\\n1. Email automation work nahi kar raha, check karo\\n2. Haan done!\\n3. Sunday follow-up schedule karna hai next batch ke liye\\n4. Payment gateway issue - customers nahi pay kar pa rahe\\n5. Conversion rate kya hai\\n6. Student ne refund maanga, process karo\\n7. Sunday follow-up automation update karna hai\\n8. New coaches onboard karne hain - training schedule banao\\n9. Automation flow mein issue aa raha hai\\n10. If any client's service is not there for scheduling\\n11. We have to get it set up before the webinar launch from the client as per our system requirements\\n12. Man Yoga client is not working\\n\\nHar ek ke liye JSON array: [{\\\"msg\\\": 1, \\\"isTask\\\": true/false, \\\"priority\\\": \\\"high/medium/low\\\", \\\"reason\\\": \\\"short\\\"}]\"\n    }\n  ]\n}\n\n\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        800,
+        -40
+      ],
+      "id": "717927ed-c3d5-450f-9073-c30e6b4de3bb",
+      "name": "Main Brain",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "U12pSRoKyhgZlPY4",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1nMVCmMkUuBo1X2YqyqUXJmLwumjSvPs3_hQ70LXKjA4",
+          "mode": "list",
+          "cachedResultName": "WP Task ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nMVCmMkUuBo1X2YqyqUXJmLwumjSvPs3_hQ70LXKjA4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nMVCmMkUuBo1X2YqyqUXJmLwumjSvPs3_hQ70LXKjA4/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        440,
+        40
+      ],
+      "id": "c270d29a-d288-4f0a-b64d-42771e26ce46",
+      "name": "Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "BdnOIeGOyVPIeauA",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        100,
+        -40
+      ],
+      "id": "95fe5f5a-7716-4737-9f16-c415b796f485",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1nMVCmMkUuBo1X2YqyqUXJmLwumjSvPs3_hQ70LXKjA4",
+          "mode": "list",
+          "cachedResultName": "WP Task ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nMVCmMkUuBo1X2YqyqUXJmLwumjSvPs3_hQ70LXKjA4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nMVCmMkUuBo1X2YqyqUXJmLwumjSvPs3_hQ70LXKjA4/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "message": "={{ $json.type }}",
+            "Reasons": "={{ $json.content[0].text }}"
+          },
+          "matchingColumns": [
+            "message"
+          ],
+          "schema": [
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Reasons",
+              "displayName": "Reasons",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        1060,
+        0
+      ],
+      "id": "a4e093c3-0aa2-47dd-b2e0-2ba01241ea55",
+      "name": "Google Sheets1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "BdnOIeGOyVPIeauA",
+          "name": "Google Sheets account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Main Brain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Main Brain": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "10734994-eb5c-43b0-bcf6-8c82f4f71be4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6ec189a7de238d09d9ff5779a14908fd46672b8867edd5270f73d67f4a57e90e"
+  },
+  "id": "gViwNfFejMimiQlR",
+  "tags": []
+}
